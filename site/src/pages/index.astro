@@ -1,0 +1,73 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PostCard from '../components/PostCard.astro';
+
+const recentPosts = (await getCollection('blog', ({ data }) => !data.draft))
+  .sort((a, b) => b.data.date.getTime() - a.data.date.getTime())
+  .slice(0, 3);
+
+const allProjects = (await getCollection('projects'))
+  .sort((a, b) => a.data.order - b.data.order);
+const featured = allProjects.filter((p) => p.data.featured);
+const projectsToShow = (featured.length > 0 ? featured : allProjects).slice(0, 3);
+---
+<BaseLayout title="home" description="Senior DevOps / SRE portfolio. Self-hosted on k3s, reconciled from this Git repo.">
+  <section class="hero">
+    <h1>keshav <span class="muted">— devops & sre</span></h1>
+    <p class="lead">
+      I build platforms that ship code safely. Kubernetes, GitOps, observability, cloud
+      infrastructure. <strong>This site is the demo</strong> — every layer below is in <a href="https://github.com/keshav154/devops-portfolio">the repo</a>:
+      Terraform provisions the VPS, cloud-init bootstraps k3s, ArgoCD reconciles the cluster,
+      cert-manager handles TLS, Grafana Cloud watches it all.
+    </p>
+  </section>
+
+  <section>
+    <h2>Recent writing</h2>
+    {recentPosts.length === 0
+      ? <p class="muted">No posts yet.</p>
+      : recentPosts.map((post) => (
+          <PostCard
+            href={`/blog/${post.id}/`}
+            title={post.data.title}
+            description={post.data.description}
+            date={post.data.date}
+            tags={post.data.tags}
+          />
+        ))
+    }
+    <p><a href="/blog/">all posts →</a></p>
+  </section>
+
+  <section>
+    <h2>Projects</h2>
+    {projectsToShow.length === 0
+      ? <p class="muted">No projects yet.</p>
+      : projectsToShow.map((p) => (
+          <PostCard
+            href={`/projects/${p.id}/`}
+            title={p.data.title}
+            description={p.data.summary}
+            tags={p.data.stack}
+          />
+        ))
+    }
+    <p><a href="/projects/">all projects →</a></p>
+  </section>
+</BaseLayout>
+
+<style>
+  .hero {
+    padding-bottom: 1.5rem;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 1.5rem;
+  }
+  .lead {
+    font-size: 1.05em;
+    color: var(--fg-muted);
+  }
+  .lead strong {
+    color: var(--fg);
+  }
+</style>

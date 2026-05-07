@@ -1,0 +1,66 @@
+---
+const links = [
+  { href: '/', label: 'home' },
+  { href: '/projects/', label: 'projects' },
+  { href: '/blog/', label: 'blog' },
+  { href: '/about/', label: 'about' },
+];
+
+const path = Astro.url.pathname;
+---
+<header>
+  <nav>
+    <a href="/" class="brand">keshav<span>/devops</span></a>
+    <ul>
+      {links.map((l) => (
+        <li>
+          <a
+            href={l.href}
+            aria-current={path === l.href || (l.href !== '/' && path.startsWith(l.href)) ? 'page' : undefined}
+          >
+            {l.label}
+          </a>
+        </li>
+      ))}
+    </ul>
+  </nav>
+</header>
+
+<style>
+  header {
+    border-bottom: 1px solid var(--border);
+  }
+  nav {
+    max-width: var(--max-width);
+    margin: 0 auto;
+    padding: 1.25rem 1.25rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    flex-wrap: wrap;
+  }
+  .brand {
+    font-family: var(--font-mono);
+    font-weight: 600;
+    color: var(--fg);
+  }
+  .brand span {
+    color: var(--fg-muted);
+    font-weight: 400;
+  }
+  ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    gap: 1.25rem;
+  }
+  li a {
+    color: var(--fg-muted);
+    font-size: 0.95em;
+  }
+  li a[aria-current="page"] {
+    color: var(--fg);
+  }
+</style>

@@ -1,0 +1,24 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PostCard from '../../components/PostCard.astro';
+
+const projects = (await getCollection('projects'))
+  .sort((a, b) => a.data.order - b.data.order);
+---
+<BaseLayout title="projects" description="Things I've built — focus on platform engineering and SRE work.">
+  <h1>projects</h1>
+  <p class="muted">Pinned + recent work. The platform you're reading is itself in the list.</p>
+
+  {projects.length === 0
+    ? <p class="muted">No projects yet.</p>
+    : projects.map((p) => (
+        <PostCard
+          href={`/projects/${p.id}/`}
+          title={p.data.title}
+          description={p.data.summary}
+          tags={p.data.stack}
+        />
+      ))
+  }
+</BaseLayout>

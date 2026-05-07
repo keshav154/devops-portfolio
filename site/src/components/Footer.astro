@@ -1,0 +1,33 @@
+---
+const year = new Date().getFullYear();
+---
+<footer>
+  <div class="inner">
+    <div>
+      <span class="muted">&copy; {year} keshav</span>
+      <span class="muted"> · </span>
+      <a href="https://github.com/keshav154/devops-portfolio">repo</a>
+    </div>
+    <div class="muted small">
+      hosted on a single-node k3s cluster, reconciled by argocd, source of truth in this repo.
+    </div>
+  </div>
+</footer>
+
+<style>
+  footer {
+    border-top: 1px solid var(--border);
+    margin-top: 4rem;
+  }
+  .inner {
+    max-width: var(--max-width);
+    margin: 0 auto;
+    padding: 1.5rem 1.25rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+  .small {
+    font-size: 0.85em;
+  }
+</style>

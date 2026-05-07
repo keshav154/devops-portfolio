@@ -1,0 +1,33 @@
+---
+title: "Building the platform that hosts this site"
+description: "Why a senior DevOps portfolio should be a platform, not a static page."
+date: 2026-05-07
+tags: [meta, platform-engineering, kubernetes]
+draft: false
+---
+
+This blog will document, post by post, how this site is hosted. The site you're
+reading runs on a single-node k3s cluster on a small VPS. Terraform provisions
+the node. Cloud-init bootstraps k3s and hands off to ArgoCD. ArgoCD reconciles
+every workload — including itself — from this repo. Cert-manager issues a
+wildcard cert against Cloudflare. Grafana Alloy ships metrics and logs to
+Grafana Cloud.
+
+None of those choices are exotic. The point is the *integration* — that every
+layer is in one place, every change goes through CI, and a stranger could clone
+the repo and stand up their own copy in about ten minutes.
+
+## What's coming
+
+- The cloud-init and the bootstrap ordering problem (k3s before ArgoCD before
+  ArgoCD-self-management).
+- Why I chose SOPS+age over Sealed Secrets for a single-node cluster.
+- The etcd snapshot story on a node with no real backups budget.
+- How off-cluster observability (Grafana Cloud) is more honest for a tiny VPS
+  than self-hosted Prometheus.
+- The first lab: a "deploy your own copy" walkthrough.
+
+## Status
+
+Phase 1 in progress. This post is the placeholder; the real writeup lands once
+each component is up and stable.
