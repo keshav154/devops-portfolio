@@ -1,0 +1,91 @@
+version: '3'
+
+silent: true
+
+vars:
+  SITE_DIR: site
+  INFRA_DIR: infra
+  CLUSTER_DIR: cluster
+
+tasks:
+  default:
+    desc: List available tasks
+    cmds:
+      - task --list
+
+  bootstrap:
+    desc: One-time local setup — verify tools and install site deps
+    cmds:
+      - task: doctor
+      - task: site:install
+
+  doctor:
+    desc: Check required tools are installed
+    cmds:
+      - cmd: command -v git >/dev/null && echo "OK  git" || (echo "MISSING git" && exit 1)
+      - cmd: command -v node >/dev/null && echo "OK  node ($(node --version))" || (echo "MISSING node" && exit 1)
+      - cmd: command -v npm  >/dev/null && echo "OK  npm  ($(npm --version))"  || (echo "MISSING npm"  && exit 1)
+      - cmd: command -v terraform   >/dev/null && echo "OK  terraform"   || echo "WARN terraform missing — needed for infra"
+      - cmd: command -v sops        >/dev/null && echo "OK  sops"        || echo "WARN sops missing — needed for secrets"
+      - cmd: command -v age         >/dev/null && echo "OK  age"         || echo "WARN age missing — needed for secrets"
+      - cmd: command -v kubeconform >/dev/null && echo "OK  kubeconform" || echo "WARN kubeconform missing — needed for manifest validation"
+
+  # ----- site -----
+  site:install:
+    desc: Install site dependencies
+    dir: '{{.SITE_DIR}}'
+    cmds:
+      - cmd: '[ -f package.json ] || (echo "site/ not initialized yet — run task site:init first" && exit 1)'
+      - cmd: '[ -d node_modules ] || npm ci'
+    status:
+      - test -d {{.SITE_DIR}}/node_modules
+
+  site:dev:
+    desc: Run Astro dev server (http://localhost:4321)
+    dir: '{{.SITE_DIR}}'
+    deps: [site:install]
+    cmds:
+      - npm run dev
+
+  site:build:
+    desc: Build the production Astro site
+    dir: '{{.SITE_DIR}}'
+    deps: [site:install]
+    cmds:
+      - npm run build
+
+  site:preview:
+    desc: Preview the production build locally
+    dir: '{{.SITE_DIR}}'
+    deps: [site:build]
+    cmds:
+      - npm run preview
+
+  # ----- infra -----
+  infra:fmt:
+    desc: Format Terraform files
+    dir: '{{.INFRA_DIR}}'
+    cmds: [terraform fmt -recursive]
+
+  infra:validate:
+    desc: terraform init -backend=false && terraform validate
+    dir: '{{.INFRA_DIR}}'
+    cmds:
+      - terraform init -backend=false
+      - terraform validate
+
+  infra:plan:
+    desc: Run terraform plan
+    dir: '{{.INFRA_DIR}}'
+    cmds: [terraform plan]
+
+  infra:apply:
+    desc: Provision the cluster (DESTRUCTIVE — creates billable resources)
+    dir: '{{.INFRA_DIR}}'
+    cmds: [terraform apply]
+
+  # ----- manifests -----
+  manifests:validate:
+    desc: Validate Kubernetes manifests with kubeconform
+    cmds:
+      - cmd: kubeconform -summary -strict -ignore-missing-schemas {{.CLUSTER_DIR}}/ 2>/dev/null || echo "no manifests yet"

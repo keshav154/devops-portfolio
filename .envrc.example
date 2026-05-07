@@ -1,0 +1,27 @@
+# Copy to .envrc and fill in real values. Run `direnv allow` after editing.
+# .envrc is gitignored — never commit secrets.
+
+# --- Hetzner Cloud ---
+export TF_VAR_hcloud_token=""
+export TF_VAR_admin_ssh_pubkey=""        # contents of ~/.ssh/id_ed25519_new.pub
+
+# --- Cloudflare (DNS + DNS-01 cert challenge) ---
+export TF_VAR_cloudflare_api_token=""    # Zone:Read + DNS:Edit on the zone
+export TF_VAR_domain=""                  # e.g. yourdomain.dev
+export TF_VAR_cloudflare_zone_id=""
+
+# --- Hetzner Object Storage (etcd snapshot backups) ---
+export TF_VAR_hcloud_objstor_access_key=""
+export TF_VAR_hcloud_objstor_secret_key=""
+export TF_VAR_hcloud_objstor_endpoint=""  # e.g. https://fsn1.your-objectstorage.com
+export TF_VAR_etcd_snapshot_bucket=""
+
+# --- Grafana Cloud (off-cluster observability) ---
+export TF_VAR_grafana_cloud_instance_id=""
+export TF_VAR_grafana_cloud_api_key=""
+
+# --- SOPS / age ---
+export SOPS_AGE_KEY_FILE="$HOME/.config/sops/age/keys.txt"
+
+# --- kubeconfig (populated after Step 4) ---
+# export KUBECONFIG="$PWD/infra/kubeconfig"

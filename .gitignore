@@ -1,0 +1,56 @@
+# Node / Astro
+node_modules/
+dist/
+.astro/
+.cache/
+.output/
+
+# Terraform
+**/.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+*.tfplan.*
+crash.log
+crash.*.log
+override.tf
+override.tf.json
+*_override.tf
+*_override.tf.json
+.terraformrc
+terraform.rc
+
+# Local env / secrets — never commit
+.envrc
+!.envrc.example
+.env
+.env.local
+*.pem
+*.key
+!*.pub.key
+age.key
+*.age
+secrets/age/
+kubeconfig
+*.kubeconfig
+
+# Editors / IDEs
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS noise
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Local-only artifacts
+.task/
+tmp/
