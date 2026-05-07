@@ -1,0 +1,40 @@
+name: terraform
+
+# Placeholder — fleshed out in Step 4 once the Terraform module lands under infra/.
+# Will run `fmt -check`, `validate`, and `plan` on PRs touching infra/, comment
+# the plan, and run `apply` on push to main (gated by branch protection).
+
+on:
+  pull_request:
+    paths:
+      - 'infra/**'
+      - '.github/workflows/terraform.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'infra/**'
+      - '.github/workflows/terraform.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pull-requests: write
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  noop:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Skip — infra/ not initialized yet
+        run: |
+          if find infra -type f -name '*.tf' | grep -q .; then
+            echo "Terraform files present — but the workflow body has not been wired up yet."
+            echo "This is intentional. See plan Step 4."
+            exit 0
+          else
+            echo "No Terraform files yet. Step 4 lands the module + this workflow body."
+          fi
